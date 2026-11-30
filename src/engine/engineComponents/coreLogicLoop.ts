@@ -9,9 +9,11 @@ import {
   HURT_FORGIVENESS_TIME,
   HURT_STUN_TIME,
   PICKUP_TYPE_RARITY_MAP,
+  PUSHABLE_SLOWDOWN_DURATION,
   RARITY_EPIC,
   RARITY_LEGENDARY,
   RARITY_RARE,
+  RESUME_SPEED_DURATION,
   SCORE_INCREMENT,
 } from "@/constants";
 import {
@@ -39,6 +41,7 @@ import {
   clamp,
   COLLISION_MASK_ALL,
   COLLISION_MASK_EXCLUDE_PIPES,
+  coordAddDir,
   coordToVec,
   dirToUnitVector,
   findPipeExit,
@@ -70,6 +73,7 @@ import {
 import {
   handleDifficultySelect,
   handleKeyPickup,
+  handleMovePushables,
   handleSetNextLevel,
   handleSwitches,
   handleUnlock,
@@ -924,6 +928,19 @@ export function coreLogicLoop(ctx: Context): Context {
   }
   //#endregion capture replay info
 
+  //#region pushables
+  const didPush = handleMovePushables(ctx);
+  if (didPush) {
+    playSound(Sound.push);
+    drawState.shouldDrawActionFG = true;
+    recalculateLasersMap(es, threats);
+    const nextcoord = coordAddDir(getCoordIndex(player.position), player.direction);
+    if (state.isButtonPressed && es.switchesMap[nextcoord]) {
+      playSound(Sound.switch2);
+    }
+  }
+  //#endregion pushables
+
   //#region open doors, spawn armor
   if (getHasClearedLevel(ctx) && !state.isDoorsOpen && !actionRunning(Action.OpenDoors)) {
     openDoors(ctx);
@@ -1016,6 +1033,14 @@ export function coreLogicLoop(ctx: Context): Context {
 
   if (boss.current && loopState.timeScale) {
     boss.current.tick(loopState.deltaTime);
+  }
+
+  if (state.isMovingPushable) {
+    const step = loopState.deltaTime / PUSHABLE_SLOWDOWN_DURATION;
+    state.pushSpeedMod = Math.min(state.pushSpeedMod + step, 1);
+  } else {
+    const step = loopState.deltaTime / RESUME_SPEED_DURATION;
+    state.pushSpeedMod = Math.max(state.pushSpeedMod - step, 0);
   }
 
   state.timeSinceHurt += loopState.deltaTime;

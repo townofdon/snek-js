@@ -986,6 +986,7 @@ export const recalculateLasersMap = (es: EngineState | ExtendedSketchData, threa
     && es.threatsMap[coord] !== ThreatType.ExplodableBarrel
     && !es.barriersMap[coord]
     && !es.doorsMap[coord]
+    && !es.pushables[coord]
     && isNil(es.locksMap[coord])
     && isNil(es.portalsMap[coord]);
   // clear lasers map
@@ -1106,8 +1107,12 @@ export const withFlipx = (gfx: P5 | P5.Graphics, x: number, y: number, flipx: bo
 }
 
 const FLAG_COLLISION_PIPES = 1 << 0;
+const FLAG_COLLISION_PUSHABLES = 1 << 1;
+const FLAG_COLLISION_RECURSIVE = 1 << 2;
 export const COLLISION_MASK_ALL = 99999999;
 export const COLLISION_MASK_EXCLUDE_PIPES = COLLISION_MASK_ALL & ~FLAG_COLLISION_PIPES;
+export const COLLISION_MASK_EXCLUDE_PUSHABLES = COLLISION_MASK_ALL & ~FLAG_COLLISION_PUSHABLES;
+export const COLLISION_MASK_EXCLUDE_RECURSIVE = COLLISION_MASK_ALL & ~FLAG_COLLISION_PIPES & ~FLAG_COLLISION_RECURSIVE;
 
 export function checkCollision(ctx: Context, vec: Vector, mask: number): DamageType {
   const {
@@ -1116,10 +1121,12 @@ export function checkCollision(ctx: Context, vec: Vector, mask: number): DamageT
     player,
     segments,
   } = ctx;
+  const dir = player.direction;
   if (state.isExitingLevel) return DamageType.None;
   if (state.isExited) return DamageType.None;
   if (state.isGameWon) return DamageType.None;
   const coord = getCoordIndex(vec);
+  const nextpos = vec.copy().add(dirToUnitVector(dir));
   // self
   const invincible = state.timeSinceInvincibleStart < es.difficulty.invincibilityTime;
   const rewindingFromArmor = state.isRewinding && state.timeSinceArmorProtection < es.difficulty.invincibilityTime;
@@ -1135,6 +1142,14 @@ export function checkCollision(ctx: Context, vec: Vector, mask: number): DamageT
   // barrier
   const isPassableBarrier = state.isDoorsOpen && es.passablesMap[coord];
   if (!isPassableBarrier && es.barriersMap[coord]) {
+    return DamageType.HitBarrier;
+  }
+  // pushable
+  if (!!(mask & FLAG_COLLISION_PUSHABLES) && es.pushables[coord]) {
+    return DamageType.HitBarrier;
+  }
+  if (!!(mask & FLAG_COLLISION_RECURSIVE) && es.pushables[coord]
+    && checkCollision(ctx, nextpos, COLLISION_MASK_EXCLUDE_RECURSIVE)) {
     return DamageType.HitBarrier;
   }
   // lock
@@ -1654,6 +1669,33 @@ export const outOfBoundsCoord = (coord: number): boolean => {
   const x = getCoordX(coord);
   const y = getCoordY(coord);
   return x < 0 || y < 0 || x >= GRIDCOUNT_X || y >= GRIDCOUNT_Y;
+}
+
+export const coordAdd = (coord: number, dx: number, dy: number): number => {
+  const x = getCoordX(coord) + dx;
+  const y = getCoordY(coord) + dy;
+  if (x < 0 || y < 0 || x >= GRIDCOUNT_X || y >= GRIDCOUNT_Y) return -1;
+  return getCoordIndex2(x, y);
+}
+
+export const coordAddDir = (coord: number, dir: DIR): number => {
+  let dx = 0;
+  let dy = 0;
+  switch (dir) {
+    case DIR.UP:
+      dy = -1;
+      break;
+    case DIR.DOWN:
+      dy = 1;
+      break;
+    case DIR.LEFT:
+      dx = -1;
+      break;
+    case DIR.RIGHT:
+      dx = 1;
+      break;
+  }
+  return coordAdd(coord, dx, dy);
 }
 
 export const neighborly = (coord: number, map: Record<number, any>): boolean => {

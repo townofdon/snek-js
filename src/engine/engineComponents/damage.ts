@@ -104,7 +104,6 @@ export function* epicDeathRoutine(ctx: Context): IEnumerator {
 
 export function handleSnakeElectrocution(ctx: Context): void {
   const { es, state, player, segments, threats, actionRunning, startAction } = ctx;
-  if (state.isButtonPressed) return;
   if (state.isDeathIlluminating) return;
   if (actionRunning(Action.EpicDeath)) return;
   if (state.timeSinceButtonPressChanged < BUTTON_RELEASE_DAMAGE_DELAY) return;
@@ -121,7 +120,7 @@ export function handleSnakeElectrocution(ctx: Context): void {
   let laserType = LaserType.Blue;
   for (let coord = 0; coord < GRIDCOUNT_X * GRIDCOUNT_Y; coord++) {
     const playerCoord = getCoordIndex(player.position);
-    if (es.lasersMap[coord]?.damageActive && (coord === playerCoord || segments.existsAtCoord(coord))) {
+    if (!state.isButtonPressed && es.lasersMap[coord]?.damageActive && (coord === playerCoord || segments.existsAtCoord(coord))) {
       segmentAtCoord ||= segments.existsAtCoord(coord);
       overlappingLaser = true;
       if (es.lasersMap[coord].type === LaserType.Red) { laserType = LaserType.Red; }

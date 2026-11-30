@@ -23,6 +23,7 @@ import {
   clamp,
   COLLISION_MASK_ALL,
   COLLISION_MASK_EXCLUDE_PIPES,
+  COLLISION_MASK_EXCLUDE_PUSHABLES,
   dirToUnitVector,
   getBestPortalExitDirection,
   getCoordIndex,
@@ -110,23 +111,24 @@ export function _updateCurrentMoveSpeed(ctx: Context) {
     }
     return;
   }
-  if (state.currentSpeed === state.targetSpeed) {
+  const targetSpeed = lerp(state.targetSpeed, Math.min(state.targetSpeed, 2), state.pushSpeedMod);
+  if (state.currentSpeed === targetSpeed) {
     return;
   }
-  if (state.currentSpeed < state.targetSpeed) {
+  if (state.currentSpeed < targetSpeed) {
     const time = Math.min(
       state.timeSinceArmorProtection - HURT_STUN_TIME,
       state.timeSinceHurt - HURT_STUN_TIME,
     );
     const t = Easing.inOutCubic(clamp(time * 0.5, 0, 1));
-    const diff = Math.abs(state.targetSpeed - state.currentSpeed);
+    const diff = Math.abs(targetSpeed - state.currentSpeed);
     const deltaSpeed = clamp(diff, 1, es.difficulty.speedSteps) * (loopState.deltaTime / SPEED_INCREMENT_SPEED_MS) * lerp(0, 1, t);
     state.currentSpeed += deltaSpeed;
-    if (state.currentSpeed > state.targetSpeed) state.currentSpeed = state.targetSpeed;
-  } else if (state.currentSpeed > state.targetSpeed) {
+    if (state.currentSpeed > targetSpeed) state.currentSpeed = targetSpeed;
+  } else if (state.currentSpeed > targetSpeed) {
     const deltaSpeed = es.difficulty.speedSteps * (loopState.deltaTime / SPRINT_INCREMENT_SPEED_MS);
     state.currentSpeed -= deltaSpeed;
-    if (state.currentSpeed < state.targetSpeed) state.currentSpeed = state.targetSpeed;
+    if (state.currentSpeed < targetSpeed) state.currentSpeed = targetSpeed;
   }
 }
 
@@ -245,7 +247,7 @@ export function _movePlayer(ctx: Context, normalizedSpeed: number, isSnakeTrappe
   }
 
   // calc grace period
-  const willHitSomething = checkCollision(ctx, futurePosition, COLLISION_MASK_ALL) || checkPortalTeleportWillHit(ctx, futurePosition, player.direction);
+  const willHitSomething = checkCollision(ctx, futurePosition, COLLISION_MASK_EXCLUDE_PUSHABLES) || checkPortalTeleportWillHit(ctx, futurePosition, player.direction);
   const canAutoRewind = checkRewindAllowed(ctx, invincible);
   const canBreakWallsWithoutDamage = checkCanBreakWallsWithoutDamage(ctx);
   const breakable = (wallBreakableAt(ctx, getCoordIndex(futurePosition)) && canBreakWallsWithoutDamage)
@@ -271,7 +273,8 @@ export function _movePlayer(ctx: Context, normalizedSpeed: number, isSnakeTrappe
   // extra move on first lunge frame
   if (isFirstLungeFrame
     && !willHitSomething
-    && !checkCollision(ctx, player.position.copy().add(currentMove), COLLISION_MASK_ALL)
+    && !checkCollision(ctx, player.position.copy().add(currentMove), COLLISION_MASK_EXCLUDE_PUSHABLES)
+    && !es.pushables[getCoordIndex(player.position)]
     && !segments.existsAt(player.position.x, player.position.y)
   ) {
     moveSegments(ctx);

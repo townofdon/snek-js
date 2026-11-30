@@ -42,6 +42,7 @@ class UnlockedMusicStoreImpl extends BaseStore<UnlockedMusicTracks> {
     [MusicTrack.full_creeplord]: false,
     [MusicTrack.full_slyguy]: false,
     [MusicTrack.full_moneymaker]: false,
+    [MusicTrack.whimsey]: false,
   };
 
   private state: UnlockedMusicTracks = {

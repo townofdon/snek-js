@@ -231,6 +231,7 @@ export interface GameState {
   isSprinting: boolean, // is user holding down shift key?
   isRewinding: boolean,
   isButtonPressed: boolean,
+  isMovingPushable: boolean,
   isLost: boolean,
   isTrapped: boolean,
   isGameWon: boolean,
@@ -298,6 +299,10 @@ export interface GameState {
    * actual speed
    */
   currentSpeed: number,
+  /**
+   * Speed modifier when pushing something: range [0, 1]
+   */
+  pushSpeedMod: number,
   /**
    * Number of snake movements (used for cycling footstep sounds)
    */

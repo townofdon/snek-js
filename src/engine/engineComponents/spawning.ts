@@ -79,6 +79,7 @@ export function spawnApple(ctx: Context, numTries = 0) {
     || es.lasersMap[getCoordIndex2(x, y)]
     || es.pipesMap[getCoordIndex2(x, y)]
     || es.flamesMap[getCoordIndex2(x, y)]
+    || es.pushables[getCoordIndex2(x, y)]
     || threats.existsAt(x, y);
   if (spawnedInsideOfSomething) {
     if (numTries < 30) spawnApple(ctx, numTries + 1);
@@ -408,6 +409,7 @@ export function chooseSpawnLocation(ctx: Context, initialCoord = -1, predicate?:
       || es.lasersMap[getCoordIndex2(x, y)]
       || es.pipesMap[getCoordIndex2(x, y)]
       || es.flamesMap[getCoordIndex2(x, y)]
+      || es.pushables[getCoordIndex2(x, y)]
       || threats.existsAt(x, y)
       || apples.existsAt(x, y)
       || segments.containsCoord(getCoordIndex2(x, y))
@@ -418,24 +420,24 @@ export function chooseSpawnLocation(ctx: Context, initialCoord = -1, predicate?:
   }
   const candidates = [initialCoord];
   while (candidates.length > 0) {
-    const current = candidates.pop();
+    const current = candidates.shift();
     visited[current] = true;
     const x = getCoordX(current);
     const y = getCoordY(current);
     if (candidateFound(x, y)) {
       return current;
     }
-    if (validCandidate(x + 1, y)) {
-      candidates.push(getCoordIndex2(x + 1, y));
-    }
-    if (validCandidate(x - 1, y)) {
-      candidates.push(getCoordIndex2(x - 1, y));
+    if (validCandidate(x, y - 1)) {
+      candidates.push(getCoordIndex2(x, y - 1));
     }
     if (validCandidate(x, y + 1)) {
       candidates.push(getCoordIndex2(x, y + 1));
     }
-    if (validCandidate(x, y - 1)) {
-      candidates.push(getCoordIndex2(x, y - 1));
+    if (validCandidate(x - 1, y)) {
+      candidates.push(getCoordIndex2(x - 1, y));
+    }
+    if (validCandidate(x + 1, y)) {
+      candidates.push(getCoordIndex2(x + 1, y));
     }
   }
   return -1;
@@ -520,6 +522,7 @@ export const spawnThreat: (ctx: Context, threatType: ThreatType, lifetime?: numb
     || es.lasersMap[getCoordIndex2(x, y)]
     || es.pipesMap[getCoordIndex2(x, y)]
     || es.flamesMap[getCoordIndex2(x, y)]
+    || es.pushables[getCoordIndex2(x, y)]
     || es.threatsMap[getCoordIndex2(x, y)]
     || threats.existsAt(x, y)
     || apples.existsAt(x, y)
@@ -596,6 +599,7 @@ const spawnPrey = (ctx: Context, preyType: PreyType, numTries: number) => {
     || es.lasersMap[getCoordIndex2(x, y)]
     || es.pipesMap[getCoordIndex2(x, y)]
     || es.flamesMap[getCoordIndex2(x, y)]
+    || es.pushables[getCoordIndex2(x, y)]
     || threats.existsAt(x, y)
     || segments.containsCoord(getCoordIndex2(x, y))
     || player.position.equals(x, y);

@@ -1,9 +1,10 @@
 import type { Vector } from "p5";
-import { DIR, GameMode, KeyChannel, Lock, Sound, ThreatType } from "@/types";
+import { DIR, GameMode, KeyChannel, Lock, RemovalReason, Sound, ThreatFlag, ThreatType } from "@/types";
 import { Context } from "./context";
-import { byCoord, dirToUnitVector, getCoordIndex, getDifficultyFromIndex, isWithinBlockDistance, recalculateLasersMap } from "@/utils";
+import { byCoord, checkCollision, COLLISION_MASK_EXCLUDE_PIPES, coordToVec, dirToUnitVector, getCoordIndex, getDifficultyFromIndex, isWithinBlockDistance, outOfBoundsCoord, recalculateLasersMap } from "@/utils";
 import { GRIDCOUNT_X, GRIDCOUNT_Y } from "@/constants";
 import { getIsStartLevel } from "@/levels/levelUtils";
+import { chooseSpawnLocation, spawnExplosionAt, spawnPuffAt } from "./spawning";
 
 export function anySwitchPressed(ctx: Context): boolean {
   const {
@@ -21,6 +22,7 @@ export function anySwitchPressed(ctx: Context): boolean {
     if (getCoordIndex(player.position) === coord) return true;
     if (segments.existsAtCoord(coord)) return true;
     if (preyList.existsAtCoord(coord)) return true;
+    if (es.pushables[coord]) return true;
   }
   return false;
 }
@@ -202,4 +204,78 @@ export function handleSetNextLevel(ctx: Context) {
   const nextLevel = es.level.nextLevelMap?.[getCoordIndex(player.position)];
   if (!nextLevel) return;
   state.nextLevel = nextLevel;
+}
+
+export function handleMovePushables(ctx: Context): boolean {
+  const { es, state, player, threats, apples } = ctx;
+  const checkpos = player.position;
+  const dir = player.direction;
+  const coord = getCoordIndex(checkpos);
+  const nextpos = checkpos.copy().add(dirToUnitVector(dir));
+  const nextcoord = getCoordIndex(nextpos);
+  if (outOfBoundsCoord(coord)) return false;
+  if (outOfBoundsCoord(nextcoord)) return false;
+  if (!es.pushables[coord] && !es.pushables[nextcoord]) {
+    state.isMovingPushable = false;
+  }
+  if (!es.pushables[coord]) return false;
+  if (es.pushables[nextcoord]) return false;
+  if (checkCollision(ctx, nextpos, COLLISION_MASK_EXCLUDE_PIPES)) {
+    state.isMovingPushable = false;
+    return false;
+  }
+  // remove any threat that may exist at location
+  if (es.threatsMap[nextcoord]) {
+    threats.addFlagAt(nextpos.x, nextpos.y, ThreatFlag.NoDamage);
+    threats.removeByCoord(nextcoord, RemovalReason.Explode);
+  }
+  // move key to new location
+  if (es.keysMap[nextcoord]) {
+    const spawncoord = chooseSpawnLocation(ctx, nextcoord, spawncoord => (true
+      && !es.keysMap[spawncoord]
+      && !es.pickupsMap[spawncoord]
+    ));
+    if (spawncoord === -1) {
+      es.keys = es.keys.filter(key => getCoordIndex(key.position) !== nextcoord);
+      es.keysMap[nextcoord] = null;
+      spawnExplosionAt(ctx, nextpos.x, nextpos.y);
+    } else {
+      const key = es.keys.find(key => getCoordIndex(key.position) === nextcoord);
+      const spawnpos = coordToVec(spawncoord);
+      es.keysMap[spawncoord] = es.keysMap[nextcoord];
+      es.keysMap[nextcoord] = null;
+      key.position.set(spawnpos);
+      spawnPuffAt(ctx, nextpos.x, nextpos.y);
+      spawnPuffAt(ctx, spawnpos.x, spawnpos.y);
+    }
+    ctx.drawState.shouldDrawKeysLocks = true;
+    ctx.drawState.shouldDrawActionFG = true;
+  }
+  // move apple / pickup to new location
+  if (apples.existsAtCoord(nextcoord) || es.pickupsMap[nextcoord]) {
+    const spawncoord = chooseSpawnLocation(ctx, nextcoord, spawncoord => (true
+      && !es.keysMap[spawncoord]
+      && !es.pickupsMap[spawncoord]
+    ));
+    if (spawncoord === -1) {
+      es.pickupsMap[nextcoord] = null;
+      apples.removeByCoord(nextcoord);
+      spawnExplosionAt(ctx, nextpos.x, nextpos.y);
+    } else {
+      const spawnpos = coordToVec(spawncoord);
+      es.pickupsMap[spawncoord] = es.pickupsMap[nextcoord];
+      es.pickupsMap[nextcoord] = null;
+      apples.removeByCoord(nextcoord);
+      apples.add(spawnpos.x, spawnpos.y);
+      spawnPuffAt(ctx, nextpos.x, nextpos.y);
+      spawnPuffAt(ctx, spawnpos.x, spawnpos.y);
+    }
+    ctx.drawState.shouldDrawApples = true;
+    ctx.drawState.shouldDrawActionFG = true;
+  }
+  // move pushable
+  es.pushables[nextcoord] = es.pushables[coord];
+  es.pushables[coord] = undefined;
+  state.isMovingPushable = true;
+  return true;
 }

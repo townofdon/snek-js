@@ -58,6 +58,7 @@ export const outfitPreviewSketch = (
       direction: DIR.RIGHT,
       directionToFirstSegment: DIR.LEFT,
       directionLastHit: DIR.UP,
+      didMoveLastFrame: false,
     } satisfies PlayerState;
 
     const fns = engineRendering({

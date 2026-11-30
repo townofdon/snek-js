@@ -102,6 +102,7 @@ export function resetLevelImpl(ctx: Context, params: ResetLevelImplParams) {
   state.collisions = 0;
   state.targetSpeed = 1;
   state.currentSpeed = 1;
+  state.pushSpeedMod = 0;
   state.lungeStepsRemaining = 0;
   state.steps = 0;
   state.pity = 0;
@@ -223,7 +224,7 @@ export function resetLevelImpl(ctx: Context, params: ResetLevelImplParams) {
   es.locksMap = levelData.locksMap;
   es.diffSelectMap = levelData.diffSelectMap;
   es.pipeOverrides = es.level.pipeOverrides || {};
-  es.pushables = es.level.pushables || {};
+  es.pushables = { ...(es.level.pushables || {}) };
   es.annotations = es.level.annotations || {};
   es.snekDamage = {};
 

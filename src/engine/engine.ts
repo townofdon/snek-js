@@ -229,6 +229,7 @@ export function engine({
     direction: DIR.RIGHT,
     directionToFirstSegment: DIR.RIGHT,
     directionLastHit: DIR.RIGHT,
+    didMoveLastFrame: false,
   } satisfies PlayerState;
   const clickState: ClickState = {
     x: 0,
