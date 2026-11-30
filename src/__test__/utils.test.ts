@@ -12,7 +12,7 @@ import {
   isSameDirection,
   rotateSystemAfterPortalTraverse,
 } from "../utils";
-import { Context, DIR, EngineState, Level, PipeConnection } from "../types";
+import { Context, DIR, EngineState, Level, PipeConnection, PlayerState } from "../types";
 import { Vector } from "p5";
 import { GRIDCOUNT_X, GRIDCOUNT_Y } from "@/constants";
 import { DEFAULT_ENGINE_STATE, DEFAULT_GAME_STATE } from "@/defaults";
@@ -301,11 +301,18 @@ describe("Utils", () => {
     type PipeTest = { given: [number, number, DIR], expected: [number, number, DIR] };
     const runTests = (pipesMap: Record<number, PipeConnection>, tests: PipeTest[], overrides: Record<number, PipeConnection> = {}) => {
       const engineState = { ...DEFAULT_ENGINE_STATE, pipesMap, pipeOverrides: overrides } satisfies EngineState;
+      const player = {
+        position: new Vector(5, 5),
+        didMoveLastFrame: false,
+        direction: DIR.UP,
+        directionToFirstSegment: DIR.UP,
+        directionLastHit: null,
+      } satisfies PlayerState;
       const errors: string[] = [];
       tests.forEach(({ given, expected }, i) => {
         let result: ([number, DIR] | false) = [-1, null];
         try {
-          const ctx = { state: DEFAULT_GAME_STATE, es: engineState } as Context;
+          const ctx = { state: DEFAULT_GAME_STATE, es: engineState, player } as Context;
           result = findPipeExit(ctx, getCoordIndex2(given[0], given[1]), given[2]);
           assert(result, 'no exit found');
           const [coord, exitDir] = result || [];
