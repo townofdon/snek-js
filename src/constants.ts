@@ -588,7 +588,7 @@ export const ANIMATIONS: Record<SpritesheetImage, AnimationData> & Record<Sprite
     timePerFrame: 200,
   } satisfies AnimationData,
   [Image.ThreatSheet16]: {
-    frames: 42,
+    frames: 48,
     timePerFrame: 200,
   } satisfies AnimationData,
   [Image.ThreatSheet48]: {

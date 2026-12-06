@@ -1709,6 +1709,15 @@ export const neighborly = (coord: number, map: Record<number, any>): boolean => 
   return false;
 }
 
+export const getAngleBetween = (centerCoord: number, targetCoord: number): number => {
+  const cx = getCoordX(centerCoord);
+  const cy = getCoordY(centerCoord);
+  const tx = getCoordX(targetCoord);
+  const ty = getCoordY(targetCoord);
+  const radians = Math.atan2(ty - cy, tx - cx);
+  return radians * (180 / Math.PI);
+}
+
 export const sluggify = (val: string) => {
   return String(val || '').toLowerCase().trim().replace(/[^\w\s]/g, '').replace(/\s+/g, '-').replace(/^-+|-+$/g, '');
 }

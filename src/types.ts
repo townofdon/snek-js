@@ -1800,6 +1800,12 @@ export enum Threat16Frame {
   ElectricCoil1,
   ElectricCoil2,
   ElectricCoil3,
+  Bolt1,
+  Bolt2,
+  Bolt3,
+  BoltMid1,
+  BoltMid2,
+  BoltMid3,
 }
 export const FRAME_COUNT_THREAT_16 = Math.max(...Object.values(Threat16Frame).filter(v => typeof v === 'number'));
 
