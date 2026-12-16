@@ -213,13 +213,21 @@ export function handleMovePushables(ctx: Context): boolean {
   const coord = getCoordIndex(checkpos);
   const nextpos = checkpos.copy().add(dirToUnitVector(dir));
   const nextcoord = getCoordIndex(nextpos);
-  if (outOfBoundsCoord(coord)) return false;
-  if (outOfBoundsCoord(nextcoord)) return false;
+  if (outOfBoundsCoord(coord)) {
+    return false;
+  }
+  if (outOfBoundsCoord(nextcoord)) {
+    return false;
+  }
   if (!es.pushables[coord] && !es.pushables[nextcoord]) {
     state.isMovingPushable = false;
   }
-  if (!es.pushables[coord]) return false;
-  if (es.pushables[nextcoord]) return false;
+  if (!es.pushables[coord]) {
+    return false;
+  }
+  if (es.pushables[nextcoord]) {
+    return false;
+  }
   if (checkCollision(ctx, nextpos, COLLISION_MASK_EXCLUDE_PIPES)) {
     state.isMovingPushable = false;
     return false;

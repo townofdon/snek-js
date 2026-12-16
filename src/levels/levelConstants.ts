@@ -451,7 +451,6 @@ export enum TILECHAR {
   Pipe = "P",
   Pushable = "|",
   PlayerSpawn = "O",
-  // available chars: |")
 }
 
 // validate TILECHAR
@@ -463,18 +462,27 @@ export enum TILECHAR {
     }
     found[v] = true;
   });
-  // // Un-comment to get remaining available letters for tiles.
-  // // Loop from 'a' to 'z'
-  // for (let i = 97; i <= 122; i++) {
-  //   const char = String.fromCharCode(i);
-  //   if (!found[char]) console.log(char);
-  // }
-  // // Loop from 'A' to 'Z'
-  // for (let i = 65; i <= 90; i++) {
-  //   const char = String.fromCharCode(i);
-  //   if (!found[char]) console.log(char);
-  // }
-  // `[]\;',./{}|:"<>?!@#$%^&*()_+-=`.split('').forEach(char => {
+  // // // Un-comment to get remaining available letters for tiles.
+  // const available_chars = [
+  //   "\"", ")", "`",
+  //   "€", "ƒ", "„", "…", "†", "‡", "‰",
+  //   "Š", "Œ", "Ž",
+  //   "“", "”", "•", "—", "™",
+  //   "š", "ž", "Ÿ",
+  //   "¡", "¢", "£", "¤", "¥", "¦", "§", "¨",
+  //   "©", "ª", "«", "¬", "®", "¯",
+  //   "°", "±", "²", "³", "µ", "¶", "·",
+  //   "¹", "º", "»", "¼", "½", "¾", "¿",
+  //   "À", "Á", "Â", "Ã", "Ä", "Å", "Æ", "Ç",
+  //   "È", "É", "Ê", "Ë", "Ì", "Í", "Î", "Ï",
+  //   "Ð", "Ñ", "Ò", "Ó", "Ô", "Õ", "Ö",
+  //   "Ø", "Ù", "Ú", "Û", "Ü", "Ý", "Þ", "ß",
+  //   "à", "á", "â", "ã", "ä", "å", "æ", "ç",
+  //   "è", "é", "ê", "ë", "ì", "í", "î", "ï",
+  //   "ð", "ñ", "ò", "ó", "ô", "õ", "ö", "÷",
+  //   "ø", "ù", "ú", "û", "ü", "ý", "þ", "ÿ",
+  // ];
+  // available_chars.forEach(char => {
   //   if (!found[char]) console.log(char);
   // });
 })();

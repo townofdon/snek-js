@@ -386,8 +386,8 @@ export function chooseSpawnLocation(ctx: Context, initialCoord = -1, predicate?:
   const { es, player, segments, apples, threats } = ctx;
   if (initialCoord < 0) {
     initialCoord = getCoordIndex2(
-      Math.floor(Math.random() * GRIDCOUNT_X - 2) + 1,
-      Math.floor(Math.random() * GRIDCOUNT_Y - 2) + 1,
+      Math.floor(Math.random() * (GRIDCOUNT_X - 2)) + 1,
+      Math.floor(Math.random() * (GRIDCOUNT_Y - 2)) + 1,
     );
   }
   const visited: Record<number, boolean> = {}
@@ -401,15 +401,15 @@ export function chooseSpawnLocation(ctx: Context, initialCoord = -1, predicate?:
     );
   }
   const candidateFound = (x: number, y: number) => {
-    const spawnedInsideOfSomething = (
-      es.barriersMap[getCoordIndex2(x, y)]
-      || es.doorsMap[getCoordIndex2(x, y)]
-      || es.nospawnsMap[getCoordIndex2(x, y)]
-      || es.pickupsMap[getCoordIndex2(x, y)]
-      || es.lasersMap[getCoordIndex2(x, y)]
-      || es.pipesMap[getCoordIndex2(x, y)]
-      || es.flamesMap[getCoordIndex2(x, y)]
-      || es.pushables[getCoordIndex2(x, y)]
+    const spawnedInsideOfSomething = (false
+      || !!es.barriersMap[getCoordIndex2(x, y)]
+      || !!es.doorsMap[getCoordIndex2(x, y)]
+      || !!es.nospawnsMap[getCoordIndex2(x, y)]
+      || !!es.pickupsMap[getCoordIndex2(x, y)]
+      || !!es.lasersMap[getCoordIndex2(x, y)]
+      || !!es.pipesMap[getCoordIndex2(x, y)]
+      || !!es.flamesMap[getCoordIndex2(x, y)]
+      || !!es.pushables[getCoordIndex2(x, y)]
       || threats.existsAt(x, y)
       || apples.existsAt(x, y)
       || segments.containsCoord(getCoordIndex2(x, y))
@@ -421,6 +421,9 @@ export function chooseSpawnLocation(ctx: Context, initialCoord = -1, predicate?:
   const candidates = [initialCoord];
   while (candidates.length > 0) {
     const current = candidates.shift();
+    if (current === undefined) {
+      return -1;
+    }
     visited[current] = true;
     const x = getCoordX(current);
     const y = getCoordY(current);
@@ -429,15 +432,19 @@ export function chooseSpawnLocation(ctx: Context, initialCoord = -1, predicate?:
     }
     if (validCandidate(x, y - 1)) {
       candidates.push(getCoordIndex2(x, y - 1));
+      visited[getCoordIndex2(x, y - 1)] = true;
     }
     if (validCandidate(x, y + 1)) {
       candidates.push(getCoordIndex2(x, y + 1));
+      visited[getCoordIndex2(x, y + 1)] = true;
     }
     if (validCandidate(x - 1, y)) {
       candidates.push(getCoordIndex2(x - 1, y));
+      visited[getCoordIndex2(x - 1, y)] = true;
     }
     if (validCandidate(x + 1, y)) {
       candidates.push(getCoordIndex2(x + 1, y));
+      visited[getCoordIndex2(x + 1, y)] = true;
     }
   }
   return -1;
